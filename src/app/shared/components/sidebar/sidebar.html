@@ -1,0 +1,56 @@
+<aside class="sidebar" [class.collapsed]="collapsed()">
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <div class="brand-content">
+      <lucide-icon [img]="mailIcon" [size]="28"></lucide-icon>
+
+      @if (!collapsed()) {
+        <span class="brand-name">iHatid</span>
+      }
+    </div>
+
+    @if (!collapsed()) {
+      <div class="flag-stripes">
+        <span class="stripe red"></span>
+        <span class="stripe yellow"></span>
+        <span class="stripe white"></span>
+      </div>
+    }
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-navigation" aria-label="Main navigation">
+    @if (!collapsed()) {
+      <span class="navigation-label"> WORKSPACE </span>
+    }
+
+    @for (item of navigationItems; track item.route) {
+      <a
+        class="navigation-item"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        [attr.aria-label]="item.label"
+        [attr.title]="collapsed() ? item.label : null"
+        (click)="onNavigationSelected()"
+      >
+        <lucide-icon [img]="icons[item.icon]" [size]="20" class="navigation-icon"></lucide-icon>
+
+        @if (!collapsed()) {
+          <span class="navigation-text">
+            {{ item.label }}
+          </span>
+        }
+      </a>
+    }
+  </nav>
+
+  <!-- Footer -->
+  @if (!collapsed()) {
+    <footer class="sidebar-footer">
+      <p>Made for Filipinos.</p>
+
+      <span> Delivering messages that matter. </span>
+    </footer>
+  }
+</aside>

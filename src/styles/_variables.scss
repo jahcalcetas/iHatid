@@ -1,0 +1,65 @@
+:root {
+  // Philippine-inspired brand colors
+  --primary: #0038a8;
+  --primary-dark: #002779;
+  --primary-light: #e8efff;
+
+  --secondary: #ce1126;
+  --secondary-light: #fff0f2;
+
+  --accent: #fcd116;
+  --accent-light: #fff9df;
+
+  // Background and surfaces
+  --background: #f2f5fc;
+  --surface: #ffffff;
+  --surface-secondary: #f8fafc;
+
+  // Text colors
+  --text-primary: #14213d;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+
+  // Status colors
+  --success: #16803c;
+  --success-light: #ecfdf3;
+
+  --warning: #b45309;
+  --warning-light: #fffbeb;
+
+  --error: #ce1126;
+  --error-light: #fff0f2;
+
+  // Borders
+  --border-color: #e2e8f0;
+
+  // Border radius
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  // Spacing
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 48px;
+
+  // Shadows
+  --shadow-sm: 0 2px 8px rgba(20, 33, 61, 0.04);
+  --shadow-md: 0 4px 16px rgba(20, 33, 61, 0.08);
+  --shadow-lg: 0 8px 32px rgba(20, 33, 61, 0.12);
+
+  // Typography
+  --font-family: 'Inter', Arial, sans-serif;
+
+  // Layout
+  --sidebar-width: 260px;
+  --header-height: 72px;
+
+  // Transitions
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+}

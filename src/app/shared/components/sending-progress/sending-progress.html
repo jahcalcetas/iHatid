@@ -1,0 +1,101 @@
+<section class="progress-card">
+  <div class="section-header">
+    <div>
+      <h2>Sending Progress</h2>
+
+      <p>Monitor your personalized email campaign.</p>
+    </div>
+
+    <span class="percentage"> {{ percentage() }}% </span>
+  </div>
+
+  <div
+    class="progress-track"
+    role="progressbar"
+    [attr.aria-valuenow]="percentage()"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-label="Campaign progress"
+  >
+    <div class="progress-fill" [style.width.%]="percentage()"></div>
+  </div>
+
+  <p class="progress-description">
+    {{ progress().processed }} of {{ progress().total }} recipients processed
+  </p>
+
+  <div class="statistics-grid">
+    <div class="statistic sent">
+      <strong>{{ progress().sent }}</strong>
+      <span>Sent</span>
+    </div>
+
+    <div class="statistic failed">
+      <strong>{{ progress().failed }}</strong>
+      <span>Failed</span>
+    </div>
+
+    <div class="statistic pending">
+      <strong>{{ pending() }}</strong>
+      <span>Pending</span>
+    </div>
+
+    <div class="statistic skipped">
+      <strong>{{ progress().skipped }}</strong>
+      <span>Skipped</span>
+    </div>
+
+    <div class="statistic unknown">
+      <strong>{{ progress().unknown }}</strong>
+      <span>Uncertain</span>
+    </div>
+  </div>
+
+  <div class="result-list">
+    @for (result of results(); track result.recipientId) {
+      <div class="result-row">
+        <div class="recipient-information">
+          <strong>
+            {{ result.recipientName }}
+          </strong>
+
+          <span>
+            {{ result.recipientEmail }}
+          </span>
+
+          @if (result.error) {
+            <small class="result-error">
+              {{ result.error }}
+            </small>
+          }
+        </div>
+
+        <span class="status" [attr.data-status]="result.status">
+          {{ result.status }}
+        </span>
+      </div>
+    }
+  </div>
+
+  @if (progress().unknown > 0) {
+    <p class="warning-message">
+      Some sending results are uncertain. Check Gmail Sent before sending again.
+    </p>
+  }
+
+  @if (progress().isSending) {
+    <button type="button" class="stop-button" [disabled]="progress().isCancelled" (click)="stop()">
+      <lucide-icon [img]="stopIcon" [size]="16"></lucide-icon>
+
+      @if (progress().isCancelled) {
+        Stopping...
+      } @else {
+        Stop Remaining Emails
+      }
+    </button>
+  } @else {
+    <p class="finished-message">
+      Campaign processing finished. Review the individual results above.
+    </p>
+  }
+</section>

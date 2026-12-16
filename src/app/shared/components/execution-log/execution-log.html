@@ -1,0 +1,27 @@
+<section class="log-card">
+  <div class="log-header">
+    <div class="log-title">
+      <lucide-icon [img]="terminalIcon" [size]="20"></lucide-icon>
+
+      <h2>Execution Logs</h2>
+    </div>
+
+    <span>{{ logs().length }} entries</span>
+  </div>
+
+  <div class="log-content" role="log" aria-live="polite">
+    @for (log of logs(); track log.id) {
+      <div class="log-entry" [attr.data-status]="log.status">
+        <span class="timestamp"> [{{ log.timestamp | date: 'HH:mm:ss' : '+0800' }}] </span>
+
+        <strong class="log-status"> [{{ log.status.toUpperCase() }}] </strong>
+
+        <span class="log-message">
+          {{ log.message }}
+        </span>
+      </div>
+    } @empty {
+      <p class="empty-message">Waiting for campaign execution...</p>
+    }
+  </div>
+</section>

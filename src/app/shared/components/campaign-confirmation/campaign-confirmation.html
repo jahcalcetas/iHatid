@@ -1,0 +1,71 @@
+<div class="confirmation-dialog">
+  <div class="dialog-icon">
+    <lucide-icon [img]="shieldIcon" [size]="32"></lucide-icon>
+  </div>
+
+  <h2 mat-dialog-title>Ready to send your campaign?</h2>
+
+  <mat-dialog-content>
+    <p class="dialog-description">
+      You are about to send actual personalized emails using your connected Gmail account. Please
+      review your campaign before proceeding.
+    </p>
+
+    <div class="campaign-summary">
+      <span class="summary-label"> EMAIL SUBJECT </span>
+
+      <strong>{{ data.subject }}</strong>
+
+      <div class="summary-row">
+        <span>Recipients</span>
+
+        <strong>{{ data.recipientCount }}</strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Attachments</span>
+
+        <strong>{{ data.attachmentCount }}</strong>
+      </div>
+    </div>
+
+    <div class="confirmation-checklist">
+      <label>
+        <input
+          type="checkbox"
+          [checked]="reviewedContent()"
+          (change)="reviewedContent.set($any($event.target).checked)"
+        />
+
+        <span> I have reviewed my email content and attachments. </span>
+      </label>
+
+      <label>
+        <input
+          type="checkbox"
+          [checked]="reviewedRecipients()"
+          (change)="reviewedRecipients.set($any($event.target).checked)"
+        />
+
+        <span> I have verified the recipient addresses and intend to contact these offices. </span>
+      </label>
+    </div>
+
+    <p class="privacy-reminder">
+      Only share confidential medical documents with verified assistance offices.
+    </p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions>
+    <button type="button" class="cancel-button" (click)="cancel()">Cancel</button>
+
+    <button
+      type="button"
+      class="confirm-button"
+      [disabled]="!reviewedContent() || !reviewedRecipients()"
+      (click)="confirm()"
+    >
+      Confirm &amp; Send
+    </button>
+  </mat-dialog-actions>
+</div>

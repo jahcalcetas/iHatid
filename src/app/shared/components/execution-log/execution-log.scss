@@ -1,0 +1,109 @@
+:host {
+  display: block;
+}
+
+.log-card {
+  display: flex;
+  flex-direction: column;
+
+  border: 1px solid #334155;
+  border-radius: var(--radius-lg);
+
+  background: #14213d;
+  color: #ffffff;
+
+  overflow: hidden;
+}
+
+.log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 16px 20px;
+
+  border-bottom: 1px solid #334155;
+
+  background: #101a30;
+
+  > span {
+    color: #94a3b8;
+    font-size: 12px;
+  }
+}
+
+.log-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  h2 {
+    font-size: 15px;
+  }
+
+  lucide-icon {
+    color: #94a3b8;
+  }
+}
+
+.log-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  min-height: 180px;
+  max-height: 360px;
+  padding: 20px;
+
+  font-family: Consolas, monospace;
+  font-size: 12px;
+
+  overflow-y: auto;
+}
+
+.log-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  line-height: 1.6;
+
+  color: #cbd5e1;
+
+  &[data-status='success'] {
+    color: #86efac;
+  }
+
+  &[data-status='error'] {
+    color: #fca5a5;
+  }
+
+  &[data-status='warning'] {
+    color: #fcd116;
+  }
+}
+
+.timestamp {
+  color: #94a3b8;
+}
+
+.log-message {
+  flex: 1;
+
+  min-width: 120px;
+
+  overflow-wrap: anywhere;
+}
+
+.empty-message {
+  color: #94a3b8;
+}
+
+@media screen and (max-width: 767px) {
+  .log-content {
+    padding: 16px;
+
+    font-size: 11px;
+  }
+}

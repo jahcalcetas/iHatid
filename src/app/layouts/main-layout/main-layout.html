@@ -1,0 +1,29 @@
+<div class="application-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+  @if (isMobile() && mobileSidebarOpen()) {
+    <button
+      type="button"
+      class="mobile-overlay"
+      aria-label="Close navigation"
+      (click)="closeMobileSidebar()"
+    ></button>
+  }
+
+  <div
+    class="sidebar-wrapper"
+    [class.mobile-open]="mobileSidebarOpen()"
+    [attr.inert]="isMobile() && !mobileSidebarOpen() ? '' : null"
+  >
+    <app-sidebar
+      [collapsed]="sidebarCollapsed() && !isMobile()"
+      (navigationSelected)="closeMobileSidebar()"
+    ></app-sidebar>
+  </div>
+
+  <div class="main-content">
+    <app-header (toggleSidebar)="toggleSidebar()"></app-header>
+
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

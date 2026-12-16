@@ -1,0 +1,137 @@
+<p>recipient-table works!</p>
+<section class="recipient-card">
+  <div class="section-header">
+    <div class="heading-content">
+      <span class="step-number">02</span>
+
+      <div>
+        <h2>Manage Recipients</h2>
+
+        <p>Add the names and email addresses of your intended recipients.</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="outline-button" [disabled]="disabled()" (click)="toggleImport()">
+        <lucide-icon [img]="importIcon" [size]="16"></lucide-icon>
+
+        Bulk Import
+      </button>
+
+      <button type="button" class="primary-button" [disabled]="disabled()" (click)="addRecipient()">
+        <lucide-icon [img]="addIcon" [size]="16"></lucide-icon>
+
+        Add Recipient
+      </button>
+    </div>
+  </div>
+
+  <!-- Bulk Import -->
+
+  @if (importOpen()) {
+    <div class="import-panel">
+      <h3>Import Multiple Recipients</h3>
+
+      <p>Enter one recipient per line using the format: Name, Email Address.</p>
+
+      <textarea
+        rows="6"
+        [(ngModel)]="importContent"
+        [disabled]="disabled()"
+        placeholder="Senator Example,office@example.com"
+      ></textarea>
+
+      <button
+        type="button"
+        class="primary-button"
+        [disabled]="disabled() || !importContent.trim()"
+        (click)="importRecipients()"
+      >
+        Import Recipients
+      </button>
+
+      @if (importMessage()) {
+        <p class="import-message" role="status">
+          {{ importMessage() }}
+        </p>
+      }
+    </div>
+  }
+
+  <!-- Recipient Rows -->
+
+  @if (recipients().length > 0) {
+    <div class="recipient-list">
+      @for (recipient of recipients(); track recipient.id; let index = $index) {
+        <div class="recipient-row">
+          <span class="row-number">
+            {{ index + 1 }}
+          </span>
+
+          <div class="recipient-field">
+            <label [for]="'name-' + recipient.id"> Recipient Name </label>
+
+            <input
+              [id]="'name-' + recipient.id"
+              type="text"
+              placeholder="Senator or office name"
+              [ngModel]="recipient.name"
+              [disabled]="disabled()"
+              (ngModelChange)="updateRecipient(recipient.id, 'name', $event)"
+            />
+          </div>
+
+          <div class="recipient-field">
+            <label [for]="'email-' + recipient.id"> Email Address </label>
+
+            <input
+              [id]="'email-' + recipient.id"
+              type="email"
+              placeholder="office@example.com"
+              [ngModel]="recipient.email"
+              [disabled]="disabled()"
+              [class.invalid]="isDuplicate(recipient.email)"
+              (ngModelChange)="updateRecipient(recipient.id, 'email', $event)"
+            />
+
+            @if (isDuplicate(recipient.email)) {
+              <span class="field-error"> Duplicate email address </span>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="delete-button"
+            [disabled]="disabled()"
+            [attr.aria-label]="'Remove recipient ' + (index + 1)"
+            (click)="removeRecipient(recipient.id)"
+          >
+            <lucide-icon [img]="deleteIcon" [size]="18"></lucide-icon>
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="empty-state">
+      <lucide-icon [img]="usersIcon" [size]="36"></lucide-icon>
+
+      <h3>No recipients added yet</h3>
+
+      <p>Add recipients individually or import multiple recipients at once.</p>
+    </div>
+  }
+
+  <!-- Recipient Summary -->
+
+  <div class="recipient-summary">
+    <span>
+      <strong>{{ recipients().length }}</strong>
+      total recipients
+    </span>
+
+    <span>
+      {{ validation().validRecipientCount }}
+      valid entries
+    </span>
+  </div>
+</section>

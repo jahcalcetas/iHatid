@@ -1,0 +1,80 @@
+<section class="preview-card">
+  <div class="section-heading">
+    <span class="step-number">03</span>
+
+    <div>
+      <h2>Email Preview</h2>
+
+      <p>Review how your personalized email will appear to each recipient.</p>
+    </div>
+  </div>
+
+  @if (!hasPlaceholder()) {
+    <div class="warning-message">
+      <lucide-icon [img]="warningIcon" [size]="20"></lucide-icon>
+
+      <span>
+        Your Gmail draft does not contain the [NAME] placeholder. Please update your draft and load
+        it again.
+      </span>
+    </div>
+  }
+
+  @if (recipients().length > 0) {
+    <div class="preview-selector">
+      <label for="previewRecipient"> Preview as recipient </label>
+
+      <select
+        id="previewRecipient"
+        [ngModel]="selectedRecipient()?.id"
+        (ngModelChange)="selectRecipient($event)"
+      >
+        @for (recipient of recipients(); track recipient.id) {
+          <option [value]="recipient.id">
+            {{ recipient.name || 'Unnamed recipient' }}
+          </option>
+        }
+      </select>
+    </div>
+  }
+
+  <div class="email-document">
+    <div class="email-header">
+      <div class="email-field">
+        <span>To:</span>
+
+        <strong>
+          {{ selectedRecipient()?.email || 'No recipient selected' }}
+        </strong>
+      </div>
+
+      <div class="email-field">
+        <span>Subject:</span>
+
+        <strong>{{ subject() }}</strong>
+      </div>
+    </div>
+
+    <div class="email-body">
+      {{ personalizedBody() }}
+    </div>
+
+    <div class="attachment-section">
+      <h3>Attachments ({{ attachments().length }})</h3>
+
+      @for (attachment of attachments(); track $index) {
+        <div class="attachment-item">
+          <lucide-icon [img]="attachmentIcon" [size]="18"></lucide-icon>
+
+          <span>{{ attachment.filename }}</span>
+        </div>
+      } @empty {
+        <p>No attachments.</p>
+      }
+    </div>
+  </div>
+
+  <p class="preview-notice">
+    This is a plain-text preview. Original email formatting will be handled during sending.
+  </p>
+</section>

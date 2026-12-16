@@ -1,0 +1,98 @@
+<header class="header">
+  <div class="header-left">
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="Toggle sidebar"
+      (click)="onToggleSidebar()"
+    >
+      <lucide-icon [img]="menuIcon" [size]="24"></lucide-icon>
+    </button>
+
+    <div class="header-title">
+      <span>My Workspace</span>
+
+      <p>Welcome to iHatid</p>
+    </div>
+  </div>
+
+  <!-- User Profile -->
+  <div class="profile-container" (keydown.escape)="closeProfileMenu()">
+    <button
+      type="button"
+      class="profile-button"
+      aria-label="Account options"
+      [attr.aria-expanded]="profileMenuOpen()"
+      (click)="toggleProfileMenu()"
+    >
+      @if (user()?.photoURL; as photoURL) {
+        <img
+          class="profile-avatar"
+          [src]="photoURL"
+          alt="Profile photo"
+          referrerpolicy="no-referrer"
+        />
+      } @else {
+        <div class="profile-avatar avatar-fallback">
+          {{ initials() }}
+        </div>
+      }
+
+      <div class="profile-details">
+        <span class="profile-name">
+          {{ user()?.displayName || 'User' }}
+        </span>
+
+        <span class="profile-label"> Personal account </span>
+      </div>
+
+      <lucide-icon [img]="chevronIcon" [size]="16"></lucide-icon>
+    </button>
+
+    @if (profileMenuOpen()) {
+      <button
+        type="button"
+        class="dropdown-backdrop"
+        aria-label="Close account options"
+        (click)="closeProfileMenu()"
+      ></button>
+
+      <div class="profile-dropdown">
+        <div class="dropdown-user">
+          <strong>
+            {{ user()?.displayName || 'User' }}
+          </strong>
+
+          <span>{{ user()?.email }}</span>
+        </div>
+
+        <div class="dropdown-divider"></div>
+
+        <a class="dropdown-item" routerLink="/settings" (click)="closeProfileMenu()">
+          <lucide-icon [img]="settingsIcon" [size]="18"></lucide-icon>
+
+          <span>Account Settings</span>
+        </a>
+
+        <button
+          type="button"
+          class="dropdown-item logout-item"
+          [disabled]="isSigningOut()"
+          (click)="logout()"
+        >
+          <lucide-icon [img]="logoutIcon" [size]="18"></lucide-icon>
+
+          <span>
+            {{ isSigningOut() ? 'Signing out...' : 'Sign Out' }}
+          </span>
+        </button>
+
+        @if (logoutError()) {
+          <p class="logout-error" role="alert">
+            {{ logoutError() }}
+          </p>
+        }
+      </div>
+    }
+  </div>
+</header>

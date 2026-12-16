@@ -1,0 +1,404 @@
+<div class="sender-page">
+  <!-- Page Heading -->
+
+  <div class="page-heading">
+    <h1>Personalized Email Sender</h1>
+
+    <p>One draft. Multiple recipients. Personalized messages.</p>
+  </div>
+
+  <!-- Gmail Connection -->
+
+  <section class="sender-card connection-card">
+    <div class="connection-information">
+      <div class="section-icon">
+        <lucide-icon [img]="mailIcon" [size]="24"></lucide-icon>
+      </div>
+
+      <div class="connection-details">
+        @if (isConnected()) {
+          <h3>Gmail Connected</h3>
+
+          <p>{{ gmailProfile()?.emailAddress }}</p>
+
+          <span class="connection-status connected">
+            <span class="status-dot"></span>
+            Connected
+          </span>
+        } @else {
+          <h3>Connect your Gmail account</h3>
+
+          <p>Authorize iHatid to access your Gmail drafts.</p>
+
+          <span class="connection-status">
+            <span class="status-dot"></span>
+            Not connected
+          </span>
+        }
+      </div>
+    </div>
+
+    @if (isConnected()) {
+      <button
+        type="button"
+        class="outline-button"
+        [disabled]="isSearching() || isSendingTest() || isCampaignSending() || isConfirmationOpen()"
+        (click)="disconnectGmail()"
+      >
+        <lucide-icon [img]="disconnectIcon" [size]="17"></lucide-icon>
+
+        Disconnect
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="primary-button"
+        [disabled]="isConnecting()"
+        (click)="connectGmail()"
+      >
+        <lucide-icon [img]="connectIcon" [size]="17"></lucide-icon>
+
+        {{ isConnecting() ? 'Connecting...' : 'Connect Gmail' }}
+      </button>
+    }
+  </section>
+
+  @if (connectionError()) {
+    <div class="error-message" role="alert">
+      <lucide-icon [img]="errorIcon" [size]="18"></lucide-icon>
+
+      <span>{{ connectionError() }}</span>
+    </div>
+  }
+
+  <!-- Gmail Draft Selection -->
+
+  <section class="sender-card" [class.disabled-section]="!isConnected()">
+    <div class="section-heading">
+      <span class="step-number">01</span>
+
+      <div>
+        <h2>Select Gmail Draft</h2>
+
+        <p>Enter the exact subject of your saved Gmail draft.</p>
+      </div>
+    </div>
+
+    <div class="draft-form">
+      <label for="draftSubject"> Gmail Draft Subject </label>
+
+      <div class="draft-search">
+        <input
+          id="draftSubject"
+          type="text"
+          placeholder="Enter your email draft subject"
+          [(ngModel)]="draftSubject"
+          [disabled]="
+            !isConnected() ||
+            isSearching() ||
+            isSendingTest() ||
+            isCampaignSending() ||
+            isConfirmationOpen()
+          "
+          (ngModelChange)="clearSelectedDraft()"
+          (keydown.enter)="findDraft()"
+        />
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="
+            !isConnected() ||
+            !draftSubject.trim() ||
+            isSearching() ||
+            isSendingTest() ||
+            isCampaignSending() ||
+            isConfirmationOpen()
+          "
+          (click)="findDraft()"
+        >
+          <lucide-icon [img]="searchIcon" [size]="18"></lucide-icon>
+
+          {{ isSearching() ? 'Searching...' : 'Find Draft' }}
+        </button>
+      </div>
+
+      <p class="field-hint">Make sure your email is saved in Gmail Drafts.</p>
+    </div>
+
+    @if (searchError()) {
+      <div class="error-message" role="alert">
+        <lucide-icon [img]="errorIcon" [size]="18"></lucide-icon>
+
+        <span>{{ searchError() }}</span>
+      </div>
+    }
+
+    @if (isConnected() && selectedDraft()) {
+      <div class="draft-result">
+        <div class="draft-result-heading">
+          <lucide-icon [img]="successIcon" [size]="22"></lucide-icon>
+
+          <strong>Gmail draft found!</strong>
+        </div>
+
+        <div class="draft-information">
+          <span class="information-label"> Subject </span>
+
+          <p>{{ selectedSubject() }}</p>
+        </div>
+
+        <div class="draft-information">
+          <span class="information-label"> Attachments ({{ attachments().length }}) </span>
+
+          @for (attachment of attachments(); track $index) {
+            <div class="attachment-item">
+              <lucide-icon [img]="attachmentIcon" [size]="18"></lucide-icon>
+
+              <span>{{ attachment.filename }}</span>
+            </div>
+          } @empty {
+            <p>No attachments found.</p>
+          }
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Instructions -->
+
+  <section class="instruction-card">
+    <lucide-icon [img]="fileIcon" [size]="24"></lucide-icon>
+
+    <div>
+      <h3>Preparing your Gmail draft</h3>
+
+      <p>
+        Create your email in Gmail and use
+        <strong>[NAME]</strong>
+        as the placeholder for each recipient's name.
+      </p>
+
+      <div class="example-content">
+        Hi [NAME],<br />
+        <br />
+        Good day po!
+      </div>
+
+      <p>
+        Attach your supporting documents and save the email as a draft. Do not send it manually.
+      </p>
+    </div>
+  </section>
+
+  <!-- Recipient Management -->
+
+  @if (isConnected() && selectedDraft()) {
+    <app-recipient-table
+      [recipients]="recipients()"
+      [disabled]="isSendingTest() || isCampaignSending() || isConfirmationOpen()"
+      (recipientsChange)="updateRecipients($event)"
+    ></app-recipient-table>
+
+    <!-- Personalization Settings -->
+
+    <section class="sender-card personalization-card">
+      <h3>Personalization Settings</h3>
+
+      <label class="personalization-option">
+        <input
+          type="checkbox"
+          [checked]="appendOffice()"
+          [disabled]="isSendingTest() || isCampaignSending() || isConfirmationOpen()"
+          (change)="updateAppendOffice($any($event.target).checked)"
+        />
+
+        <div>
+          <strong> Append "and Office" to recipient names </strong>
+
+          <p>Example: Hi Senator Example and Office,</p>
+        </div>
+      </label>
+    </section>
+
+    <!-- Email Preview -->
+
+    <app-email-preview
+      [subject]="selectedSubject()"
+      [body]="draftBody()"
+      [recipients]="recipients()"
+      [attachments]="attachments()"
+      [appendOffice]="appendOffice()"
+    ></app-email-preview>
+
+    <!-- Campaign Review -->
+
+    <section class="sender-card campaign-review">
+      <div class="review-summary">
+        <h3>Campaign Summary</h3>
+
+        <p>{{ recipients().length }} recipients · {{ attachments().length }} attachments</p>
+      </div>
+
+      @if (recipients().length > 0 && !recipientValidation().isValid) {
+        <div class="validation-errors">
+          @for (error of recipientValidation().errors; track $index) {
+            <p>{{ error }}</p>
+          }
+        </div>
+      }
+
+      <div class="test-email-panel">
+        <div>
+          <h3>Send Test Email</h3>
+
+          <p>Send one personalized test email to your connected Gmail account.</p>
+
+          <small>
+            Test recipient:
+            {{ gmailProfile()?.emailAddress }}
+          </small>
+        </div>
+
+        <button
+          type="button"
+          class="outline-button"
+          [disabled]="
+            !canReviewCampaign() || isSendingTest() || isCampaignSending() || isConfirmationOpen()
+          "
+          (click)="sendTestEmail()"
+        >
+          @if (isSendingTest()) {
+            Sending Test...
+          } @else {
+            Send Test Email
+          }
+        </button>
+      </div>
+
+      @if (testResult(); as result) {
+        <div
+          class="test-result"
+          [class.test-success]="result.status === 'sent'"
+          [class.test-failed]="result.status !== 'sent'"
+          role="status"
+        >
+          @if (result.status === 'sent') {
+            <strong>Test email sent successfully!</strong>
+
+            <p>Sent to {{ result.recipientEmail }}</p>
+
+            <small> Message ID: {{ result.messageId }} </small>
+          } @else if (result.status === 'unknown') {
+            <strong>Sending status uncertain</strong>
+
+            <p>{{ result.error }}</p>
+
+            <p>Check your Gmail Sent folder before attempting to send again.</p>
+          } @else {
+            <strong>Test email failed</strong>
+
+            <p>{{ result.error }}</p>
+          }
+        </div>
+      }
+
+      @if (recipients().length > 5) {
+        <div class="campaign-warning">
+          Private testing currently supports a maximum of 5 recipients per campaign.
+        </div>
+      }
+
+      <button
+        type="button"
+        class="primary-button"
+        [disabled]="!canSendCampaign()"
+        (click)="reviewCampaign()"
+      >
+        @if (isCampaignSending()) {
+          Sending Campaign...
+        } @else {
+          Send Campaign ({{ recipients().length }})
+        }
+      </button>
+    </section>
+  }
+
+  @if (campaignError()) {
+    <div class="validation-errors" role="alert">
+      {{ campaignError() }}
+    </div>
+  }
+
+  <!-- Campaign Execution -->
+
+  @if (isConnected() && campaignResults().length > 0) {
+    <app-sending-progress
+      [progress]="campaignProgress()"
+      [results]="campaignResults()"
+      (stopRequested)="stopCampaign()"
+    ></app-sending-progress>
+
+    <app-execution-log [logs]="executionLogs()"></app-execution-log>
+
+    @if (!isCampaignSending()) {
+      <section class="sender-card campaign-completed">
+        <div class="completed-heading">
+          <h2>Campaign Completed</h2>
+
+          <p>All recipients have been processed. Review your individual sending results.</p>
+        </div>
+
+        <div class="completion-summary">
+          <div class="completion-stat sent">
+            <strong>
+              {{ campaignProgress().sent }}
+            </strong>
+
+            <span>Sent</span>
+          </div>
+
+          <div class="completion-stat failed">
+            <strong>
+              {{ campaignProgress().failed }}
+            </strong>
+
+            <span>Failed</span>
+          </div>
+
+          <div class="completion-stat skipped">
+            <strong>
+              {{ campaignProgress().skipped }}
+            </strong>
+
+            <span>Skipped</span>
+          </div>
+
+          <div class="completion-stat uncertain">
+            <strong>
+              {{ campaignProgress().unknown }}
+            </strong>
+
+            <span>Uncertain</span>
+          </div>
+        </div>
+
+        <div class="duplicate-protection-notice">
+          <strong> Duplicate protection enabled </strong>
+
+          <p>Previous and uncertain sending records are retained in this browser.</p>
+        </div>
+
+        <div class="completion-actions">
+          <button type="button" class="outline-button" (click)="exportCampaignResults()">
+            Export Results as CSV
+          </button>
+
+          <button type="button" class="primary-button" (click)="startNewCampaign()">
+            Start New Campaign
+          </button>
+        </div>
+      </section>
+    }
+  }
+</div>

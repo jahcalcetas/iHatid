@@ -1,0 +1,83 @@
+<main class="dashboard-container">
+  <div class="dashboard">
+    <!-- Page Heading -->
+    <div class="page-heading">
+      <h1>Dashboard</h1>
+
+      <p>Manage your email requests in one place.</p>
+    </div>
+
+    <!-- Welcome Banner -->
+    <section class="welcome-banner">
+      <div class="welcome-content">
+        <span class="welcome-eyebrow"> MABUHAY! </span>
+
+        <h2>Welcome, {{ firstName() }}!</h2>
+
+        <p>Making every request a little easier. Delivering messages that matter.</p>
+
+        <div class="flag-stripes">
+          <span class="red"></span>
+          <span class="yellow"></span>
+          <span class="white"></span>
+        </div>
+      </div>
+
+      <div class="welcome-decoration">
+        <lucide-icon [img]="sunIcon" [size]="120" [strokeWidth]="1.5"></lucide-icon>
+      </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="quick-actions">
+      <div class="section-heading">
+        <h2>Quick Actions</h2>
+
+        <p>Choose how you would like to get started.</p>
+      </div>
+
+      <div class="action-grid">
+        @for (action of quickActions; track action.route) {
+          <article class="action-card">
+            <div
+              class="action-icon"
+              [class.blue]="action.style === 'blue'"
+              [class.yellow]="action.style === 'yellow'"
+              [class.red]="action.style === 'red'"
+            >
+              <lucide-icon [img]="action.icon" [size]="26"></lucide-icon>
+            </div>
+
+            <h3>{{ action.title }}</h3>
+
+            <p>{{ action.description }}</p>
+
+            <a class="action-button" [routerLink]="action.route">
+              <span>{{ action.buttonLabel }}</span>
+
+              <lucide-icon [img]="arrowIcon" [size]="17"></lucide-icon>
+            </a>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- Privacy Reminder -->
+    <section class="reminder-card">
+      <div class="reminder-icon">
+        <lucide-icon [img]="shieldIcon" [size]="26"></lucide-icon>
+      </div>
+
+      <div class="reminder-content">
+        <h3>A little reminder</h3>
+
+        <p>
+          Always review your email content, recipient addresses, and attachments before sending.
+          Only share medical documents with verified assistance offices.
+        </p>
+      </div>
+    </section>
+
+    <footer class="dashboard-footer">Created to make reaching out for help a little easier.</footer>
+  </div>
+</main>
