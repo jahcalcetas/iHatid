@@ -23,3 +23,9 @@ Run `npm test` to execute the unit tests.
 ## Additional resources
 
 For Angular CLI documentation, see the [Angular CLI overview and command reference](https://angular.dev/tools/cli).
+
+## Deploy to GitHub Pages
+
+The GitHub Actions workflow deploys the app to `https://jahcalcetas.github.io/iHatid/` whenever changes are pushed to `main`. In the repository's **Settings → Pages**, set the build and deployment source to **GitHub Actions**. You can also start a deployment manually from the **Actions** tab.
+
+The workflow builds with the `/iHatid/` base path and publishes a `404.html` fallback for Angular routes.
